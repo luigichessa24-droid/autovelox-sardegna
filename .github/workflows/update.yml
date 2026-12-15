@@ -1,0 +1,19 @@
+name: Aggiorna autovelox
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 10,11 * * 1,2"   # lun e mar, ~12:00 ora italiana (estate/inverno)
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pdfplumber beautifulsoup4
+      - run: python update.py
+      - run: |
+          git config user.name bot && git config user.email bot@x
+          git add -A && (git commit -m "update" && git push) || true
